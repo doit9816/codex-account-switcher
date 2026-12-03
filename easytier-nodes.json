@@ -1,18 +1,8 @@
 {
   "format": "codex-switcher.easytier-nodes.v1",
   "source": "https://info.qtet.cn/uptime/easytier",
-  "updatedAt": "2026-12-02T16:09:49.705Z",
+  "updatedAt": "2026-12-03T18:13:05.872Z",
   "nodes": [
-    {
-      "id": "56",
-      "name": "https://et-public.lctn.site",
-      "address": "https://et-public.lctn.site",
-      "group": "社区公共节点",
-      "status": "up",
-      "uptime24": 100,
-      "pingMs": 29,
-      "tags": []
-    },
     {
       "id": "47",
       "name": "tcp://183.230.36.171:11010",
@@ -67,8 +57,8 @@
     },
     {
       "id": "31",
-      "name": "tcp://et-dash.lctn.site:11010",
-      "address": "tcp://et-dash.lctn.site:11010",
+      "name": "tcp://et-dash.lctn.top:11010",
+      "address": "tcp://et-dash.lctn.top:11010",
       "group": "社区公共web控制台",
       "status": "up",
       "uptime24": 99.8604704411053,
@@ -85,6 +75,16 @@
       "status": "up",
       "uptime24": 99.86108683185606,
       "pingMs": 7,
+      "tags": []
+    },
+    {
+      "id": "14",
+      "name": "tcp://et1.fuis.top:11010",
+      "address": "tcp://et1.fuis.top:11010",
+      "group": "社区公共节点",
+      "status": "up",
+      "uptime24": 99.86108396944606,
+      "pingMs": 9,
       "tags": []
     },
     {
@@ -190,9 +190,19 @@
       ]
     },
     {
+      "id": "18",
+      "name": "wss://bja-etpbc.teleseon.cn:11010/",
+      "address": "wss://bja-etpbc.teleseon.cn:11010/",
+      "group": "社区公共节点",
+      "status": "up",
+      "uptime24": 99.86089570393496,
+      "pingMs": 180,
+      "tags": []
+    },
+    {
       "id": "32",
-      "name": "wss://et-web.lctn.site:11010/",
-      "address": "wss://et-web.lctn.site:11010/",
+      "name": "wss://et-web.lctn.top:11010/",
+      "address": "wss://et-web.lctn.top:11010/",
       "group": "社区公共web控制台",
       "status": "up",
       "uptime24": 100,
@@ -234,6 +244,46 @@
       "tags": [
         "后端"
       ]
+    },
+    {
+      "id": "58",
+      "name": "https://et-public.lctn.top/",
+      "address": "https://et-public.lctn.top/",
+      "group": "社区公共节点",
+      "status": "down",
+      "uptime24": null,
+      "pingMs": null,
+      "tags": []
+    },
+    {
+      "id": "59",
+      "name": "tcp://et-cn-02.kivotos.online:11010",
+      "address": "tcp://et-cn-02.kivotos.online:11010",
+      "group": "社区公共节点",
+      "status": "down",
+      "uptime24": null,
+      "pingMs": null,
+      "tags": []
+    },
+    {
+      "id": "60",
+      "name": "tcp://net.vpspersonxu.xyz:11010",
+      "address": "tcp://net.vpspersonxu.xyz:11010",
+      "group": "社区公共节点",
+      "status": "down",
+      "uptime24": null,
+      "pingMs": null,
+      "tags": []
+    },
+    {
+      "id": "61",
+      "name": "wss://et.w0m.top:11010/",
+      "address": "wss://et.w0m.top:11010/",
+      "group": "社区公共节点",
+      "status": "down",
+      "uptime24": null,
+      "pingMs": null,
+      "tags": []
     }
   ]
 }
