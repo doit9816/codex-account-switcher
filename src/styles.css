@@ -2116,6 +2116,26 @@ input:focus {
   padding: 4px 8px;
 }
 
+.reset-expiry-chip.soon,
+.reset-expiry-cell.soon {
+  background: #fff7e6;
+  border-color: #ffd591;
+  color: #ad6800;
+}
+
+.reset-expiry-chip.expired,
+.reset-expiry-cell.expired {
+  background: #fff1f0;
+  border-color: #ffa39e;
+  color: #cf1322;
+}
+
+.reset-expiry-cell {
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
 .account-relogin-alert {
   align-items: center;
   background: #fff3ed;
@@ -2191,10 +2211,40 @@ input:focus {
 }
 
 .account-usage-error {
+  background: #fff7f0;
+  border: 1px solid #ffd6bf;
+  border-radius: 8px;
   color: #b42318;
   font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
+  padding: 9px 10px;
+}
+
+.account-error-panel {
+  background: #fff7f0;
+  border: 1px solid #ffd6bf;
+  border-radius: 8px;
+  color: #b42318;
+  padding: 3px 9px;
+}
+
+.account-error-summary {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-height: 30px;
+}
+
+.account-error-summary > span {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.account-error-toggle {
+  flex: 0 0 auto;
+  padding-inline: 4px;
 }
 
 .account-validity {
@@ -2249,7 +2299,7 @@ input:focus {
   cursor: pointer;
   display: grid;
   gap: 10px;
-  grid-template-columns: minmax(220px, 1.35fr) 70px 72px minmax(150px, 1fr) 72px 118px 78px 76px 150px;
+  grid-template-columns: minmax(220px, 1.35fr) 70px 72px minmax(150px, 1fr) 72px minmax(130px, 1fr) 118px 78px 76px 150px;
   min-height: 58px;
   padding: 10px 12px;
   text-align: left;

@@ -61,6 +61,23 @@ export function formatResetExpiry(profile: Profile, t: I18n) {
   return `${t.resetExpiresAt}: ${formatReset(expiresAt)}`;
 }
 
+export function resetExpiryState(profile: Profile): "expired" | "soon" | "" {
+  const expiry = profile.usage.availableResetExpiresAt;
+  if (!expiry || (profile.usage.availableResetCount ?? 0) <= 0) return "";
+  const timestamp = new Date(expiry).getTime();
+  if (!Number.isFinite(timestamp)) return "";
+  const remaining = timestamp - Date.now();
+  if (remaining <= 0) return "expired";
+  if (remaining <= 7 * 24 * 60 * 60 * 1000) return "soon";
+  return "";
+}
+
+export function resetExpiryText(profile: Profile, t: I18n) {
+  const expiresAt = profile.usage.availableResetExpiresAt;
+  if (!expiresAt) return t.resetExpiryUnknown;
+  return `${t.resetExpiresAt}: ${formatReset(expiresAt)}`;
+}
+
 export function quotaSummary(profile: Profile, t: I18n) {
   const items = profile.usage.detectedLimits || [];
   if (items.length > 0) {

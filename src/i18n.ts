@@ -329,6 +329,9 @@ export const messages = {
     usageResets: "可用重置",
     resetExpiresAt: "重置到期",
     resetExpiryUnknown: "暂无重置到期信息",
+    viewErrorDetails: "查看错误",
+    hideErrorDetails: "收起错误",
+    accountHasError: "账号状态异常",
     useReset: "使用重置",
     useResetConfirm: "确定使用一次重置吗？这会重置当前适用的 Codex 用量窗口。",
     usageResetDone: "用量已重置"
@@ -648,6 +651,9 @@ export const messages = {
     usageResets: "Resets available",
     resetExpiresAt: "Reset expires",
     resetExpiryUnknown: "No reset expiry info",
+    viewErrorDetails: "View error",
+    hideErrorDetails: "Hide error",
+    accountHasError: "Account issue",
     useReset: "Use reset",
     useResetConfirm: "Use one reset now? This resets the currently eligible Codex usage windows.",
     usageResetDone: "Usage reset"
@@ -967,6 +973,9 @@ export const messages = {
     usageResets: "可用重置",
     resetExpiresAt: "重置到期",
     resetExpiryUnknown: "暫無重置到期資訊",
+    viewErrorDetails: "查看錯誤",
+    hideErrorDetails: "收起錯誤",
+    accountHasError: "帳號狀態異常",
     useReset: "使用重置",
     useResetConfirm: "確定使用一次重置嗎？這會重置目前適用的 Codex 用量視窗。",
     usageResetDone: "用量已重置"

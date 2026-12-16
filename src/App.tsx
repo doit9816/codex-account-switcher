@@ -89,6 +89,8 @@ import {
   planBadge,
   profileNeedsReauthorization,
   profileUsageError,
+  resetExpiryState,
+  resetExpiryText,
   profileScore,
   quotaSummary,
   subscriptionExpiryState,
@@ -200,6 +202,7 @@ export default function App() {
   const [accountExpiryFilter, setAccountExpiryFilter] = useState<AccountExpiryFilter>("all");
   const [accountStatusFilter, setAccountStatusFilter] = useState<AccountStatusFilter>("all");
   const [accountPage, setAccountPage] = useState(1);
+  const [expandedUsageErrors, setExpandedUsageErrors] = useState<string[]>([]);
   const [codexConfig, setCodexConfig] = useState<CodexConfigFiles | null>(null);
   const [authJsonDraft, setAuthJsonDraft] = useState("");
   const [configTomlDraft, setConfigTomlDraft] = useState("");
@@ -666,6 +669,12 @@ export default function App() {
       void logAppError("refresh_application_state", error);
       setNotice({ kind: "error", text: `${t.failed}: ${String(error)}` });
     }
+  }
+
+  function toggleUsageError(profileId: string) {
+    setExpandedUsageErrors((current) => current.includes(profileId)
+      ? current.filter((id) => id !== profileId)
+      : [...current, profileId]);
   }
 
   async function scanHome() {
@@ -2758,23 +2767,36 @@ export default function App() {
                     </div>
                   </div>
 
-                  {needsReauthorization && (
-                    <div className="account-relogin-alert">
-                      <KeyRound size={14} />
-                      <span>{usageError || t.reloginRequiredHint}</span>
+                  {(needsReauthorization || usageError) && (
+                    <div className={`account-error-panel ${expandedUsageErrors.includes(profile.id) ? "expanded" : ""}`}>
+                      <div className="account-error-summary">
+                        {needsReauthorization && <KeyRound size={14} />}
+                        <span>{needsReauthorization ? t.reloginRequiredHint : t.accountHasError}</span>
+                        {usageError && (
+                          <Button
+                            type="link"
+                            size="small"
+                            className="account-error-toggle"
+                            onClick={(event) => { event.stopPropagation(); toggleUsageError(profile.id); }}
+                            aria-expanded={expandedUsageErrors.includes(profile.id)}
+                          >
+                            {expandedUsageErrors.includes(profile.id) ? t.hideErrorDetails : t.viewErrorDetails}
+                          </Button>
+                        )}
+                      </div>
+                      {usageError && expandedUsageErrors.includes(profile.id) && (
+                        <div className="account-usage-error">{usageError}</div>
+                      )}
                     </div>
-                  )}
-                  {usageError && !needsReauthorization && (
-                    <div className="account-usage-error" title={usageError}>{usageError}</div>
                   )}
 
                   <div className="account-card-meta">
                     <StatusPill ok={profile.enabled && !isCooling(profile)} text={accountState(profile, t)} />
                     <span>{t.token}: {tokenState(profile, t)}</span>
-                    {profile.usage.availableResetCount != null && (
-                      <span title={formatResetExpiry(profile, t)}>
-                        {t.usageResets}: {profile.usage.availableResetCount}
-                        {(profile.usage.availableResetCount || 0) > 0 && ` · ${formatResetExpiry(profile, t)}`}
+                    {(profile.usage.availableResetCount != null || profile.usage.availableResetExpiresAt) && (
+                      <span className={`reset-expiry-chip ${resetExpiryState(profile)}`} title={formatResetExpiry(profile, t)}>
+                        {profile.usage.availableResetCount != null && `${t.usageResets}: ${profile.usage.availableResetCount} · `}
+                        {resetExpiryText(profile, t)}
                       </span>
                     )}
                   </div>
@@ -2835,6 +2857,7 @@ export default function App() {
               <span>{t.state}</span>
               <span>{t.token}</span>
               <span>{t.quota}</span>
+              <span>{t.resetExpiresAt}</span>
               <span>{t.probe}</span>
               <span>{t.actions}</span>
             </div>
@@ -2869,7 +2892,10 @@ export default function App() {
                   </span>
                   <span><StatusPill ok={profile.enabled && !isCooling(profile)} text={accountState(profile, t)} /></span>
                   <span>{tokenState(profile, t)}</span>
-                  <span className={`quota-cell ${usageError ? "account-usage-error" : ""}`} title={usageError || undefined}>{usageError || quotaSummary(profile, t)}</span>
+                  <span className="quota-cell" title={quotaSummary(profile, t)}>{quotaSummary(profile, t)}</span>
+                  <span className={`reset-expiry-cell ${resetExpiryState(profile)}`}>
+                    {(profile.usage.availableResetCount != null || profile.usage.availableResetExpiresAt) ? resetExpiryText(profile, t) : "-"}
+                  </span>
                   <span>{profile.usage.lastProbeAt ? formatReset(profile.usage.lastProbeAt) : t.notProbed}</span>
                   <span className="row-actions">{renderProfileActions(profile, needsReauthorization)}</span>
                 </article>
