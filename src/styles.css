@@ -736,6 +736,25 @@ button:disabled {
   margin: 0;
 }
 
+.project-follow-copy h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.project-follow-copy p {
+  color: #657283;
+  margin: 5px 0 0;
+}
+
+.project-follow-band img {
+  border: 1px solid #d8e0e8;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  height: 144px;
+  object-fit: contain;
+  width: 144px;
+}
+
 .github-star-copy p {
   color: #657283;
   margin: 4px 0 0;
