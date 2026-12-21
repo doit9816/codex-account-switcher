@@ -4968,10 +4968,13 @@ fn open_external_url(url: &str) -> Result<(), String> {
     }
     #[cfg(windows)]
     {
-        Command::new("explorer.exe")
-            .arg(url)
-            .spawn()
+        let status = Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", url])
+            .status()
             .map_err(display_err)?;
+        if !status.success() {
+            return Err(format!("无法打开网页，Windows 返回 {status}"));
+        }
     }
     #[cfg(target_os = "macos")]
     {
