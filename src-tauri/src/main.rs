@@ -4968,8 +4968,7 @@ fn open_external_url(url: &str) -> Result<(), String> {
     }
     #[cfg(windows)]
     {
-        Command::new("rundll32.exe")
-            .arg("url.dll,FileProtocolHandler")
+        Command::new("explorer.exe")
             .arg(url)
             .spawn()
             .map_err(display_err)?;

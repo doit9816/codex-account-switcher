@@ -1506,6 +1506,7 @@ input:focus {
 }
 
 .account-toolbar {
+  align-items: center;
   display: grid;
   flex: 1;
   gap: 10px;
@@ -1527,6 +1528,21 @@ input:focus {
 .account-toolbar .view-toggle {
   min-width: 0;
   width: 100%;
+}
+
+.account-toolbar .ant-select {
+  height: 38px;
+}
+
+.account-toolbar .ant-select .ant-select-content,
+.account-toolbar .ant-select .ant-select-selector {
+  align-items: center;
+  min-height: 38px;
+}
+
+.account-toolbar .compact-checkline .ant-checkbox-wrapper {
+  align-items: center;
+  display: inline-flex;
 }
 
 .account-toolbar .view-toggle {
