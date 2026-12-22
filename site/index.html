@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodexSwitcher · 本机多账号管理</title>
+  <meta name="description" content="CodexSwitcher 用来在本机管理多个 Codex / ChatGPT 账号：导入登录、查看额度、切换当前账号，并支持网页一键导入 API Provider。" />
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="assets/icon.png" alt="" width="32" height="32" />
+      <span>CodexSwitcher</span>
+    </a>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#start">开始使用</a>
+      <a href="#download">下载</a>
+      <a href="demo.html">导入 Demo</a>
+      <a href="https://github.com/doit9816/codex-account-switcher">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Windows · macOS · Linux</p>
+        <h1>在本机管理多个 Codex 账号</h1>
+        <p class="lead">导入登录、查看额度、切换当前账号。需要时还可以把账号迁到另一台电脑，或从网页一键导入 API Provider。</p>
+        <div class="hero-actions">
+          <a class="button" href="#download">下载安装</a>
+          <a class="button secondary" href="https://github.com/doit9816/codex-account-switcher/releases">查看 Releases</a>
+        </div>
+        <p class="note">本工具只管理你自己有权使用的账号文件。不做自动登录、不绕过验证码、不绕过平台限制。</p>
+      </div>
+      <figure class="hero-shot">
+        <img src="assets/dashboard.png" alt="CodexSwitcher 仪表板截图" />
+      </figure>
+    </section>
+
+    <section id="features" class="section">
+      <h2>能做什么</h2>
+      <div class="grid">
+        <article>
+          <h3>多账号切换</h3>
+          <p>保存多个账号 profile，切换前自动备份 <code>auth.json</code>。当前账号的 token 交给 Codex 自己刷新。</p>
+        </article>
+        <article>
+          <h3>额度探测</h3>
+          <p>查看 Codex / ChatGPT 额度、重置次数和到期时间。探测请求可以走 HTTP / SOCKS 代理。</p>
+        </article>
+        <article>
+          <h3>API Provider</h3>
+          <p>添加 API Key 账号。Responses 协议可直接切换；Chat Completions 和 Anthropic 可通过本地路由接管。</p>
+        </article>
+        <article>
+          <h3>网页一键导入</h3>
+          <p>网站按钮打开 <code>codexswitcher://</code> 后，客户端弹出确认框，核对后再写入本机账号列表。</p>
+        </article>
+        <article>
+          <h3>路由调度</h3>
+          <p>启动本地路由后，可按会话粘性或固定账号自动选择可用账号，用完后恢复原配置。</p>
+        </article>
+        <article>
+          <h3>迁移与共享</h3>
+          <p>导出加密迁移包，或创建共享组同步到其他设备。机器绑定文件不会进入迁移包。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <h2>第一次使用</h2>
+      <ol class="steps">
+        <li>先确保本机 Codex 已经登录过一次。</li>
+        <li>安装并打开 CodexSwitcher，确认 Codex 目录，默认是 <code>~/.codex</code>。</li>
+        <li>点「导入当前」，把现在的登录保存成一个账号。</li>
+        <li>再点「添加账号」，用 OAuth、Token / JSON 或 API Key 加入其他账号。</li>
+        <li>探测额度后点「切换」。如果 Codex 正在运行，按提示处理后再继续。</li>
+      </ol>
+    </section>
+
+    <section id="download" class="section">
+      <h2>下载安装</h2>
+      <p>到 GitHub Releases 下载对应平台的安装包。安装后打开一次主界面，之后可以在软件里检查更新。</p>
+      <div class="download-grid">
+        <a class="download-card" href="https://github.com/doit9816/codex-account-switcher/releases/latest">
+          <strong>Windows</strong>
+          <span>CodexSwitcher_*_x64-setup.exe</span>
+        </a>
+        <a class="download-card" href="https://github.com/doit9816/codex-account-switcher/releases/latest">
+          <strong>macOS Apple Silicon</strong>
+          <span>CodexSwitcher_*_aarch64.dmg</span>
+        </a>
+        <a class="download-card" href="https://github.com/doit9816/codex-account-switcher/releases/latest">
+          <strong>macOS Intel</strong>
+          <span>CodexSwitcher_*_x64.dmg</span>
+        </a>
+        <a class="download-card" href="https://github.com/doit9816/codex-account-switcher/releases/latest">
+          <strong>Linux</strong>
+          <span>.deb、.rpm 或 .AppImage</span>
+        </a>
+      </div>
+      <div class="tips">
+        <p>Windows 可能出现 SmartScreen，选择仍要运行即可。</p>
+        <p>macOS 若提示“已损坏，无法打开”，可先执行：</p>
+        <pre><code>xattr -dr com.apple.quarantine ~/Downloads/CodexSwitcher_*.dmg
+open ~/Downloads/CodexSwitcher_*.dmg</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>介绍站由 GitHub Pages 托管。</p>
+    <p>
+      <a href="https://github.com/doit9816/codex-account-switcher">源码</a>
+      ·
+      <a href="https://github.com/doit9816/codex-account-switcher/blob/main/README.md">使用说明</a>
+      ·
+      <a href="demo.html">网页导入 Demo</a>
+    </p>
+  </footer>
+</body>
+</html>

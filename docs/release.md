@@ -6,7 +6,7 @@
 
 ## GitHub Actions
 
-仓库包含两个工作流：
+仓库包含这些工作流：
 
 - `.github/workflows/ci.yml`
   - 在 push、pull request、手动触发时运行前端构建和 Rust 测试。
@@ -14,6 +14,10 @@
   - 手动触发或推送 `codex-account-switcher-v0.1.1` 这类 tag 时运行。
   - 自动构建 Windows、Linux、macOS Apple Silicon、macOS Intel 版本。
   - tag 构建会生成 GitHub Release，并上传安装包、更新签名和 `latest.json`。
+- `.github/workflows/pages.yml`
+  - 在 `site/` 变更并推送到 `main` 时，把介绍站发布到 GitHub Pages。
+  - 首次发布前，到仓库 Settings → Pages，把 Source 设为 GitHub Actions。
+  - 站点地址：`https://doit9816.github.io/codex-account-switcher/`
 
 当前发布包默认未做 Apple 公证，Windows 安装包也未做代码签名。用户侧处理方式见 README。
 

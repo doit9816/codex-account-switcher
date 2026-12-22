@@ -59,6 +59,16 @@ src-tauri/target/release/bundle/
 
 Windows 也可以用 `npm run build:local`。不要在未要求时覆盖已安装版本。
 
+## 介绍站
+
+静态介绍站在 `site/`。本地预览：
+
+```bash
+python -m http.server 4173 --directory site
+```
+
+然后打开 `http://127.0.0.1:4173/`。推送到 `main` 后，由 `.github/workflows/pages.yml` 发布到 GitHub Pages。仓库 Settings → Pages 的 Source 需要选 GitHub Actions。
+
 ## 仓库忽略内容
 
 `.gitignore` 已排除这些内容：

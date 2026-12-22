@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodexSwitcher 网页导入 Demo</title>
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/icon.png" alt="" width="32" height="32" />
+      <span>CodexSwitcher</span>
+    </a>
+    <nav>
+      <a href="index.html">介绍</a>
+      <a href="https://github.com/doit9816/codex-account-switcher">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="demo-main">
+    <section class="section">
+      <h1>网页一键导入 Demo</h1>
+      <p class="lead">在已安装 CodexSwitcher 的电脑上点按钮，浏览器会询问是否打开客户端。客户端弹出确认框后，核对信息再导入。</p>
+    </section>
+
+    <section class="card">
+      <h2>填写供应商</h2>
+      <div class="form-grid">
+        <label>名称
+          <input id="name" value="Demo API" />
+        </label>
+        <label>模型
+          <input id="model" value="gpt-5.4" />
+        </label>
+        <label>接口地址
+          <input id="endpoint" value="https://api.example.com/v1" />
+        </label>
+        <label>上游协议
+          <select id="apiFormat">
+            <option value="openai_responses">OpenAI Responses</option>
+            <option value="openai_chat">OpenAI Chat Completions</option>
+            <option value="anthropic">Anthropic Messages</option>
+          </select>
+        </label>
+      </div>
+      <label>API Key
+        <input id="apiKey" type="password" value="sk-demo-placeholder" />
+      </label>
+      <p class="hint">Demo 默认使用占位 Key。真实站点应在用户登录后由后端按该用户自己的 Key 生成链接，不要把 Key 写进公开页面。</p>
+      <div class="actions">
+        <button type="button" id="openNative">导入到 CodexSwitcher</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>生成的链接</h2>
+      <label>CodexSwitcher 协议 <code>codexswitcher://</code>
+        <textarea id="nativeLink" readonly></textarea>
+      </label>
+      <div class="actions">
+        <button type="button" class="secondary" id="copyLink">复制</button>
+      </div>
+    </section>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

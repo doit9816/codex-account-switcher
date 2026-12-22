@@ -6,6 +6,8 @@ CodexSwitcher 用来在本机管理多个 Codex / ChatGPT 账号：导入登录�
 
 ![仪表板截图](docs/screenshots/dashboard.png)
 
+介绍站：[https://doit9816.github.io/codex-account-switcher/](https://doit9816.github.io/codex-account-switcher/)
+
 ## 下载安装
 
 到 [GitHub Releases](https://github.com/doit9816/codex-account-switcher/releases) 下载对应平台的安装包：
@@ -104,3 +106,4 @@ C:\Users\<你>\AppData\Roaming\local.codex.account-switcher\
 - [更新日志](CHANGELOG.md)
 - [本地开发](docs/development.md)
 - [构建与发布](docs/release.md)
+- [介绍站源码](site/index.html)
