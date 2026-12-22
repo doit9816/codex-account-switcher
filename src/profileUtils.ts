@@ -56,9 +56,7 @@ export function formatSubscriptionValidity(profile: Profile, t: I18n) {
 }
 
 export function formatResetExpiry(profile: Profile, t: I18n) {
-  const expiresAt = profile.usage.availableResetExpiresAt;
-  if (!expiresAt) return t.resetExpiryUnknown;
-  return `${t.resetExpiresAt}: ${formatReset(expiresAt)}`;
+  return resetExpiryText(profile, t);
 }
 
 export function resetExpiryState(profile: Profile): "expired" | "soon" | "" {
@@ -73,9 +71,10 @@ export function resetExpiryState(profile: Profile): "expired" | "soon" | "" {
 }
 
 export function resetExpiryText(profile: Profile, t: I18n) {
+  if (profile.usage.availableResetNeverExpires) return t.resetNeverExpires;
   const expiresAt = profile.usage.availableResetExpiresAt;
   if (!expiresAt) return t.resetExpiryUnknown;
-  return `${t.resetExpiresAt}: ${formatReset(expiresAt)}`;
+  return `${t.resetExpiresAt}: ${formatResetDateTime(expiresAt)}`;
 }
 
 export function quotaSummary(profile: Profile, t: I18n) {

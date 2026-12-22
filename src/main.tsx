@@ -38,7 +38,7 @@ try {
   }
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <ConfigProvider locale={zhCN} theme={{ token: { colorPrimary: "#1769c2", borderRadius: 8, fontSize: 13 }, components: { Button: { controlHeight: 32 }, Card: { bodyPadding: 14 } } }}>
+      <ConfigProvider locale={zhCN} theme={{ token: { colorPrimary: "#1769c2", borderRadius: 8, fontSize: 13, controlHeight: 38 }, components: { Button: { controlHeight: 38 }, Card: { bodyPadding: 14 } } }}>
         <App />
       </ConfigProvider>
     </React.StrictMode>

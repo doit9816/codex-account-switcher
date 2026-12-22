@@ -33,6 +33,7 @@ export type UsageStats = {
   lastTokenRefreshError?: string;
   availableResetCount?: number;
   availableResetExpiresAt?: string;
+  availableResetNeverExpires?: boolean;
 };
 
 export type RouteHealth = {
@@ -80,6 +81,28 @@ export type AppEvent = {
   ts: string;
   level: string;
   message: string;
+};
+
+export type DeepLinkPreview = {
+  protocol: string;
+  resource: string;
+  name: string;
+  endpoint: string;
+  model: string;
+  wireApi: string;
+  apiKeyMasked: string;
+  notes?: string;
+  enabled: boolean;
+  warnings: string[];
+};
+
+export type PendingDeepLink =
+  | { kind: "import"; preview: DeepLinkPreview }
+  | { kind: "error"; error: string };
+
+export type PendingDeepLinkView = {
+  id: number;
+  link: PendingDeepLink;
 };
 
 export type StoreView = {

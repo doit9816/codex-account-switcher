@@ -42,6 +42,7 @@ import { RoutingPage } from "./components/routing/RoutingPage";
 import { RoutingLogSettings } from "./components/routing/RoutingLogSettings";
 import { MeshSharePage } from "./components/mesh/MeshSharePage";
 import { AppNavigation } from "./components/AppNavigation";
+import { DeepLinkImportDialog } from "./components/DeepLinkImportDialog";
 import { GitHubStarCard, ProjectFollowCard } from "./components/GitHubStarCard";
 import { OpenCodeZenPreset, OPENCODE_ZEN_BASE_URL, OPENCODE_ZEN_FREE_MODELS } from "./components/OpenCodeZenPreset";
 import { ProfileRuleFields } from "./components/ProfileRuleFields";
@@ -2044,6 +2045,17 @@ export default function App() {
     <main className="app-shell">
       <AppNavigation page={activePage} onPageChange={setActivePage} labels={{ dashboard: t.dashboard, settings: t.settings, refresh: t.refresh, refreshHint: t.refreshHint, subtitle: t.appSubtitle, mesh: t.multiDeviceSharing, routing: t.routingPage, page: t.pageLabel }} busy={busy} onRefresh={() => void refresh()} />
 
+      <DeepLinkImportDialog
+        t={t}
+        enabled={isTauriRuntime()}
+        onImported={(view) => {
+          setStore(view);
+          setSelectedId(view.profiles[view.profiles.length - 1]?.id || selectedId);
+          setNotice({ kind: "ok", text: t.deeplinkImported });
+        }}
+        onError={(message) => setNotice({ kind: "error", text: `${t.failed}: ${message}` })}
+      />
+
       {notice && (
         <div className={`notice ${notice.kind}`} role="status" aria-live="polite">
           <span>{notice.text}</span>
@@ -2538,8 +2550,10 @@ export default function App() {
             style={{ width: 100 }}
           />
         </label>
-        <Button icon={<RefreshCcw size={17} />} onClick={() => void saveAutoSettings()} disabled={busy || autoProbeRunning} title={t.saveAutoSettingsHint}>{autoProbeRunning ? "探测中..." : t.saveAutoRefresh}</Button>
-        <Button icon={<KeyRound size={17} />} onClick={() => void refreshOtherProfileTokensNow()} disabled={busy} title={t.keepaliveNowHint}>{t.keepaliveNow}</Button>
+        <div className="settings-inline-actions">
+          <Button icon={<RefreshCcw size={17} />} onClick={() => void saveAutoSettings()} disabled={busy || autoProbeRunning} title={t.saveAutoSettingsHint}>{autoProbeRunning ? "探测中..." : t.saveAutoRefresh}</Button>
+          <Button icon={<KeyRound size={17} />} onClick={() => void refreshOtherProfileTokensNow()} disabled={busy} title={t.keepaliveNowHint}>{t.keepaliveNow}</Button>
+        </div>
         <span className="proxy-hint">{t.autoHint}</span>
       </Card>
 

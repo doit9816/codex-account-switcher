@@ -1,10 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod codex_sessions;
+mod deeplink;
 mod easytier_mesh;
 mod oauth;
+mod open_url;
 mod provider_compat;
 mod proxy;
+mod reset_credits;
 mod routing;
 mod routing_anthropic;
 mod routing_protocol;
@@ -17,6 +20,7 @@ use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
 use chrono::{DateTime, Duration as ChronoDuration, Local, NaiveDate, TimeZone, Utc};
 use fs2::FileExt;
+use open_url::open_external_url;
 use provider_compat::{is_longcat_base_url, is_longcat_model};
 use rand::rngs::OsRng;
 use rand::RngCore;
@@ -37,6 +41,7 @@ use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
+use tauri_plugin_deep_link::DeepLinkExt;
 use uuid::Uuid;
 use walkdir::WalkDir;
 use zip::write::SimpleFileOptions;
@@ -573,6 +578,8 @@ pub(crate) struct UsageStats {
     pub(crate) available_reset_count: Option<i64>,
     #[serde(default)]
     pub(crate) available_reset_expires_at: Option<String>,
+    #[serde(default)]
+    pub(crate) available_reset_never_expires: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -634,7 +641,7 @@ struct CodexHomeScan {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct StoreView {
+pub(crate) struct StoreView {
     settings: AppSettings,
     profiles: Vec<AccountProfileView>,
     events: Vec<AppEvent>,
@@ -1112,11 +1119,37 @@ fn add_api_profile(
     if model.is_empty() || api_key.is_empty() {
         return Err("模型和 API Key 不能为空".to_string());
     }
-    let provider_id = if provider_id.trim().is_empty() {
-        normalize_provider_id(&format!("api-{}", Uuid::new_v4().simple()))?
-    } else {
-        normalize_provider_id(&provider_id)?
-    };
+    insert_api_profile(
+        &app,
+        &alias,
+        &provider_id,
+        &base_url,
+        model,
+        &wire_api,
+        api_key,
+        "",
+    )
+}
+
+pub(crate) fn insert_api_profile(
+    app: &AppHandle,
+    alias: &str,
+    provider_id: &str,
+    base_url: &str,
+    model: &str,
+    wire_api: &str,
+    api_key: &str,
+    note: &str,
+) -> Result<StoreView, String> {
+    let base_url = normalize_api_base_url(base_url)?;
+    let wire_api = routing_protocol::normalize_wire_api(wire_api)?;
+    let model = model.trim();
+    let api_key = api_key.trim();
+    if model.is_empty() || api_key.is_empty() {
+        return Err("模型和 API Key 不能为空".to_string());
+    }
+    let mut store = load_store(app)?;
+    let provider_id = unique_api_provider_id(&store, provider_id, alias, model)?;
 
     let auth_json = serde_json::to_string_pretty(&serde_json::json!({
         "auth_mode": "apikey",
@@ -1128,21 +1161,12 @@ fn add_api_profile(
     } else {
         alias.trim().to_string()
     };
-    let key = load_master_key(&app)?;
-    let mut store = load_store(&app)?;
-    if store.profiles.iter().any(|profile| {
-        profile
-            .api_config
-            .as_ref()
-            .is_some_and(|config| config.provider_id == provider_id)
-    }) {
-        return Err(format!("Provider ID {provider_id} 已存在"));
-    }
+    let key = load_master_key(app)?;
     let now = now_string();
     store.profiles.push(AccountProfile {
         id: Uuid::new_v4().to_string(),
         alias,
-        note: String::new(),
+        note: note.trim().to_string(),
         enabled: true,
         priority: 100,
         cooldown_until: None,
@@ -1176,8 +1200,105 @@ fn add_api_profile(
         updated_at: now,
     });
     push_event(&mut store, "info", "已添加 Codex API Provider");
-    save_store(&app, &store)?;
+    save_store(app, &store)?;
     Ok(store_view(store))
+}
+
+fn unique_api_provider_id(
+    store: &AppStore,
+    provider_id: &str,
+    alias: &str,
+    model: &str,
+) -> Result<String, String> {
+    let requested = provider_id.trim();
+    if !requested.is_empty() {
+        let provider_id = normalize_provider_id(requested)?;
+        if store.profiles.iter().any(|profile| {
+            profile
+                .api_config
+                .as_ref()
+                .is_some_and(|config| config.provider_id == provider_id)
+        }) {
+            return Err(format!("Provider ID {provider_id} 已存在"));
+        }
+        return Ok(provider_id);
+    }
+
+    let slug = alias
+        .chars()
+        .chain(model.chars())
+        .map(|ch| ch.to_ascii_lowercase())
+        .filter(|ch| ch.is_ascii_alphanumeric() || *ch == '-' || *ch == '_')
+        .take(24)
+        .collect::<String>();
+    for _ in 0..8 {
+        let suffix = Uuid::new_v4().simple().to_string();
+        let candidate = if slug.is_empty() {
+            format!("api-{}", &suffix[..12])
+        } else {
+            format!("{slug}-{}", &suffix[..8])
+        };
+        let candidate = normalize_provider_id(&candidate)?;
+        if !store.profiles.iter().any(|profile| {
+            profile
+                .api_config
+                .as_ref()
+                .is_some_and(|config| config.provider_id == candidate)
+        }) {
+            return Ok(candidate);
+        }
+    }
+    normalize_provider_id(&format!("api-{}", Uuid::new_v4().simple()))
+}
+
+#[tauri::command]
+fn peek_pending_deeplink() -> Option<deeplink::PendingDeepLinkView> {
+    deeplink::peek_pending_deeplink()
+}
+
+#[tauri::command]
+fn ack_pending_deeplink(id: u64) {
+    deeplink::ack_pending_deeplink(id);
+}
+
+#[tauri::command]
+async fn import_pending_deeplink(
+    app: AppHandle,
+    id: u64,
+    switch_after_import: bool,
+) -> Result<StoreView, String> {
+    let request = deeplink::pending_import(id)?;
+    append_app_log(
+        &app,
+        "info",
+        &format!(
+            "deeplink import protocol={} name={} model={} wire_api={}",
+            request.protocol, request.name, request.model, request.wire_api
+        ),
+    );
+    let view = insert_api_profile(
+        &app,
+        &request.name,
+        "",
+        &request.endpoint,
+        &request.model,
+        &request.wire_api,
+        &request.api_key,
+        request.notes.as_deref().unwrap_or(""),
+    )?;
+    deeplink::ack_pending_deeplink(id);
+    if !switch_after_import {
+        return Ok(view);
+    }
+    let profile_id = view
+        .profiles
+        .last()
+        .map(|profile| profile.id.clone())
+        .ok_or_else(|| "导入成功，但找不到刚添加的账号".to_string())?;
+    match switch_profile(app.clone(), profile_id, None, false).await {
+        Ok(_) => load_store(&app).map(store_view),
+        Err(error) => Err(format!("供应商已导入，但切换失败：{error}")),
+    }
 }
 
 #[tauri::command]
@@ -2772,12 +2893,13 @@ async fn probe_usage(app: AppHandle, profile_id: String) -> Result<UsageProbeRes
         .and_then(Value::as_str)
         .ok_or_else(|| "auth.json 中没有 access_token，无法探测 usage".to_string())?;
 
-    let response = client
+    let usage_request = client
         .get(CHATGPT_USAGE_URL)
         .bearer_auth(access_token)
         .header("x-openai-codex-luna-reserve", "1")
-        .send()
-        .await;
+        .send();
+    let details_request = reset_credits::fetch_reset_credit_details(&client, access_token);
+    let (response, details_result) = tokio::join!(usage_request, details_request);
 
     let now = now_string();
     match response {
@@ -2789,6 +2911,9 @@ async fn probe_usage(app: AppHandle, profile_id: String) -> Result<UsageProbeRes
             store.profiles[idx].usage.last_error = None;
             if let Some(body) = &json_body {
                 apply_usage_probe_body(&mut store.profiles[idx], body);
+            }
+            if status < 400 {
+                apply_reset_credit_details_result(&mut store, idx, details_result);
             }
             if status == 429 {
                 let cooldown = Utc::now()
@@ -2887,27 +3012,32 @@ async fn consume_usage_reset(
         "nothing_to_reset" => return Err("当前用量窗口尚不需要重置".to_string()),
         "no_credit" => {
             store.profiles[idx].usage.available_reset_count = Some(0);
+            reset_credits::clear_reset_credit_expiry(&mut store.profiles[idx].usage);
             save_store(&app, &store)?;
             return Err("没有可用的用量重置次数".to_string());
         }
         _ => return Err(format!("服务端返回未知的重置结果: {outcome}")),
     }
 
-    let usage_response = client
+    let usage_request = client
         .get(CHATGPT_USAGE_URL)
         .bearer_auth(access_token)
         .header("x-openai-codex-luna-reserve", "1")
-        .send()
-        .await;
+        .send();
+    let details_request = reset_credits::fetch_reset_credit_details(&client, access_token);
+    let (usage_response, details_result) = tokio::join!(usage_request, details_request);
     if let Ok(response) = usage_response {
         if let Ok(usage_body) = response.json::<Value>().await {
             apply_usage_probe_body(&mut store.profiles[idx], &usage_body);
         } else {
             store.profiles[idx].usage.available_reset_count = None;
+            reset_credits::clear_reset_credit_expiry(&mut store.profiles[idx].usage);
         }
     } else {
         store.profiles[idx].usage.available_reset_count = None;
+        reset_credits::clear_reset_credit_expiry(&mut store.profiles[idx].usage);
     }
+    apply_reset_credit_details_result(&mut store, idx, details_result);
     store.profiles[idx].usage.last_probe_at = Some(now_string());
     store.profiles[idx].updated_at = now_string();
     let available_reset_count = store.profiles[idx].usage.available_reset_count;
@@ -3485,7 +3615,7 @@ fn scan_codex_home_path(path: &Path) -> Result<CodexHomeScan, String> {
     })
 }
 
-fn store_view(store: AppStore) -> StoreView {
+pub(crate) fn store_view(store: AppStore) -> StoreView {
     StoreView {
         settings: store.settings,
         profiles: store
@@ -4679,7 +4809,7 @@ fn profile_auth_is_expired_or_invalid(
         || unauthorized_probe
 }
 
-fn normalize_provider_id(value: &str) -> Result<String, String> {
+pub(crate) fn normalize_provider_id(value: &str) -> Result<String, String> {
     let normalized = value.trim().to_ascii_lowercase();
     if normalized.is_empty()
         || !normalized
@@ -4691,7 +4821,7 @@ fn normalize_provider_id(value: &str) -> Result<String, String> {
     Ok(normalized)
 }
 
-fn normalize_api_base_url(value: &str) -> Result<String, String> {
+pub(crate) fn normalize_api_base_url(value: &str) -> Result<String, String> {
     let normalized = if value.trim().is_empty() {
         DEFAULT_API_BASE_URL.to_string()
     } else {
@@ -4960,34 +5090,6 @@ fn open_path_in_file_manager(path: &Path) -> Result<(), String> {
             .map_err(display_err)?;
         return Ok(());
     }
-}
-
-fn open_external_url(url: &str) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("http://localhost:")) {
-        return Err("不允许打开该 URL".to_string());
-    }
-    #[cfg(windows)]
-    {
-        let status = Command::new("rundll32.exe")
-            .args(["url.dll,FileProtocolHandler", url])
-            .status()
-            .map_err(display_err)?;
-        if !status.success() {
-            return Err(format!("无法打开网页，Windows 返回 {status}"));
-        }
-    }
-    #[cfg(target_os = "macos")]
-    {
-        Command::new("open").arg(url).spawn().map_err(display_err)?;
-    }
-    #[cfg(all(unix, not(target_os = "macos")))]
-    {
-        Command::new("xdg-open")
-            .arg(url)
-            .spawn()
-            .map_err(display_err)?;
-    }
-    Ok(())
 }
 
 fn start_official_cli_login() -> Result<(), String> {
@@ -6021,6 +6123,23 @@ fn hex_sha256(bytes: &[u8]) -> String {
     digest.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
+fn apply_reset_credit_details_result(
+    store: &mut AppStore,
+    idx: usize,
+    details_result: Result<Value, String>,
+) {
+    match details_result {
+        Ok(body) => {
+            reset_credits::apply_reset_credit_details(&mut store.profiles[idx].usage, &body);
+            push_event(store, "info", "已更新用量重置到期信息");
+        }
+        Err(error) => {
+            reset_credits::clear_reset_credit_expiry(&mut store.profiles[idx].usage);
+            push_event(store, "warn", &format!("用量重置详情获取失败: {error}"));
+        }
+    }
+}
+
 fn apply_usage_probe_body(profile: &mut AccountProfile, body: &Value) {
     if let Some(plan_type) = body
         .get("plan_type")
@@ -6033,7 +6152,9 @@ fn apply_usage_probe_body(profile: &mut AccountProfile, body: &Value) {
         .pointer("/rate_limit_reset_credits/available_count")
         .or_else(|| body.pointer("/rateLimitResetCredits/availableCount"))
         .and_then(Value::as_i64);
-    profile.usage.available_reset_expires_at = pick_reset_credit_expires_at(body);
+    if profile.usage.available_reset_count.unwrap_or(0) <= 0 {
+        reset_credits::clear_reset_credit_expiry(&mut profile.usage);
+    }
     let detected = detect_usage_limits(body);
     if detected.is_empty() {
         profile.usage.detected_summary = Some(summarize_usage_body(body));
@@ -6348,36 +6469,6 @@ fn pick_reset_at(map: &serde_json::Map<String, Value>) -> Option<String> {
     None
 }
 
-fn pick_reset_credit_expires_at(body: &Value) -> Option<String> {
-    let credits = body
-        .pointer("/rate_limit_reset_credits")
-        .or_else(|| body.pointer("/rateLimitResetCredits"))?;
-    let map = credits.as_object()?;
-    let text = pick_string(
-        map,
-        &[
-            "expires_at",
-            "expiresAt",
-            "expire_at",
-            "expireAt",
-            "expiration",
-            "expiration_at",
-            "expirationAt",
-            "valid_until",
-            "validUntil",
-            "reset_expires_at",
-            "resetExpiresAt",
-        ],
-    )?;
-    if let Ok(epoch) = text.parse::<i64>() {
-        return Utc
-            .timestamp_opt(epoch, 0)
-            .single()
-            .map(|dt| dt.to_rfc3339());
-    }
-    Some(text)
-}
-
 fn dedupe_detected_limits(items: Vec<DetectedLimit>) -> Vec<DetectedLimit> {
     let mut deduped: Vec<DetectedLimit> = Vec::new();
     for item in items {
@@ -6634,18 +6725,17 @@ pub(crate) fn display_err<E: std::fmt::Display>(err: E) -> String {
 
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            handle_deeplink_args(app, &argv);
+            reveal_main_window(app);
         }))
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             setup_tray(app)?;
+            setup_deeplink(app)?;
             if let Ok(data_dir) = app_data_dir(app.handle()) {
                 oauth::restore_listener(app.handle().clone(), data_dir);
             }
@@ -6677,6 +6767,9 @@ fn main() {
             codex_oauth_login_complete,
             codex_oauth_login_cancel,
             add_api_profile,
+            peek_pending_deeplink,
+            ack_pending_deeplink,
+            import_pending_deeplink,
             is_codex_process_running,
             switch_profile,
             probe_usage,
@@ -6747,6 +6840,100 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running Codex Account Switcher");
+}
+
+fn reveal_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+fn handle_deeplink_url(app: &AppHandle, url_str: &str, source: &str) -> bool {
+    if !deeplink::is_deeplink_url(url_str) {
+        return false;
+    }
+    append_app_log(
+        app,
+        "info",
+        &format!(
+            "deeplink received source={source} url={}",
+            deeplink::redact_deeplink_url(url_str)
+        ),
+    );
+    let pending = deeplink::set_pending_from_url(url_str);
+    match &pending.link {
+        deeplink::PendingDeepLink::Import { preview } => {
+            append_app_log(
+                app,
+                "info",
+                &format!(
+                    "deeplink parsed protocol={} name={} model={}",
+                    preview.protocol, preview.name, preview.model
+                ),
+            );
+        }
+        deeplink::PendingDeepLink::Error { error } => {
+            append_app_log(app, "warn", &format!("deeplink parse failed: {error}"));
+        }
+    }
+    if let Err(error) = app.emit("deeplink-pending", ()) {
+        append_app_log(app, "error", &format!("deeplink emit failed: {error}"));
+    }
+    reveal_main_window(app);
+    true
+}
+
+fn handle_deeplink_args(app: &AppHandle, args: &[String]) {
+    for arg in args {
+        if handle_deeplink_url(app, arg, "argv") {
+            break;
+        }
+    }
+}
+
+fn setup_deeplink(app: &mut tauri::App) -> tauri::Result<()> {
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    {
+        if let Err(error) = app.deep_link().register_all() {
+            append_app_log(
+                app.handle(),
+                "warn",
+                &format!("deeplink register failed: {error}"),
+            );
+        }
+    }
+
+    let handle = app.handle().clone();
+    app.deep_link().on_open_url(move |event| {
+        for url in event.urls() {
+            if handle_deeplink_url(&handle, url.as_str(), "on_open_url") {
+                break;
+            }
+        }
+    });
+
+    match app.deep_link().get_current() {
+        Ok(Some(urls)) => {
+            for url in urls {
+                if handle_deeplink_url(app.handle(), url.as_str(), "get_current") {
+                    break;
+                }
+            }
+        }
+        Ok(None) => {}
+        Err(error) => {
+            append_app_log(
+                app.handle(),
+                "warn",
+                &format!("deeplink get_current failed: {error}"),
+            );
+        }
+    }
+
+    handle_deeplink_args(app.handle(), &std::env::args().collect::<Vec<_>>());
+    Ok(())
 }
 
 fn setup_tray(app: &mut tauri::App) -> tauri::Result<()> {
@@ -8454,18 +8641,15 @@ command = "demo-server"
             "plan_type": "plus",
             "rate_limit": { "allowed": true, "limit_reached": false },
             "rate_limit_reset_credits": {
-                "available_count": 2,
-                "expires_at": "2026-08-01T00:00:00Z"
+                "available_count": 2
             }
         });
 
         apply_usage_probe_body(&mut profile, &body);
 
         assert_eq!(profile.usage.available_reset_count, Some(2));
-        assert_eq!(
-            profile.usage.available_reset_expires_at.as_deref(),
-            Some("2026-08-01T00:00:00Z")
-        );
+        assert_eq!(profile.usage.available_reset_expires_at, None);
+        assert!(!profile.usage.available_reset_never_expires);
         assert_eq!(profile.summary.plan.as_deref(), Some("plus"));
     }
 

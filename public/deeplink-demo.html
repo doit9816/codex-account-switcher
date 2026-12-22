@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CodexSwitcher 一键导入 Demo</title>
+  <style>
+    :root {
+      color: #19212a;
+      background: #eef2f5;
+      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p, li { line-height: 1.6; }
+    .lead { color: #52606d; margin-top: 0; }
+    .card {
+      background: #fff;
+      border: 1px solid #d9e1e8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #c9d3dc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .actions, .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    button, .button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+      background: #1f6feb;
+      color: #fff;
+    }
+    button.secondary, .button.secondary {
+      background: #e8eef4;
+      color: #19212a;
+    }
+    code, textarea {
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 84px;
+      border: 1px solid #c9d3dc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+    .hint { color: #66727e; font-size: 13px; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CodexSwitcher 一键导入 Demo</h1>
+    <p class="lead">在已安装 CodexSwitcher 的电脑上点按钮，浏览器会询问是否打开客户端。客户端弹出确认框后，核对信息再导入。</p>
+
+    <section class="card">
+      <h2>填写供应商</h2>
+      <div class="grid">
+        <label>名称
+          <input id="name" value="Demo API" />
+        </label>
+        <label>模型
+          <input id="model" value="gpt-5.4" />
+        </label>
+        <label>接口地址
+          <input id="endpoint" value="https://api.example.com/v1" />
+        </label>
+        <label>上游协议
+          <select id="apiFormat">
+            <option value="openai_responses">OpenAI Responses</option>
+            <option value="openai_chat">OpenAI Chat Completions</option>
+            <option value="anthropic">Anthropic Messages</option>
+          </select>
+        </label>
+      </div>
+      <label>API Key
+        <input id="apiKey" type="password" value="sk-demo-placeholder" />
+      </label>
+      <p class="hint">Demo 默认使用占位 Key。真实站点应在用户登录后由后端按该用户自己的 Key 生成链接，不要把 Key 写进公开页面。</p>
+      <div class="actions">
+        <button type="button" id="openNative">导入到 CodexSwitcher</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>生成的链接</h2>
+      <label>CodexSwitcher 协议 <code>codexswitcher://</code>
+        <textarea id="nativeLink" readonly></textarea>
+      </label>
+      <div class="link-row">
+        <button type="button" class="secondary" data-copy="nativeLink">复制</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>接入说明</h2>
+      <ol>
+        <li>安装并至少打开一次 CodexSwitcher，让系统注册 <code>codexswitcher://</code>。</li>
+        <li>网站按钮必须由用户点击触发，页面加载时自动跳转通常会被浏览器拦截。</li>
+        <li>CodexSwitcher 会弹出确认框，展示名称、地址、模型和打码后的 Key；确认后才写入本机账号列表。</li>
+      </ol>
+      <p class="hint">没反应时，先确认已经安装 CodexSwitcher，并在浏览器提示里选择打开。开发时可先运行客户端，再打开本页：<code>http://127.0.0.1:1420/deeplink-demo.html</code></p>
+    </section>
+  </main>
+  <script>
+    const fields = {
+      name: document.getElementById("name"),
+      model: document.getElementById("model"),
+      endpoint: document.getElementById("endpoint"),
+      apiFormat: document.getElementById("apiFormat"),
+      apiKey: document.getElementById("apiKey"),
+      nativeLink: document.getElementById("nativeLink")
+    };
+
+    function buildLink() {
+      const params = new URLSearchParams({
+        name: fields.name.value.trim() || "Demo API",
+        endpoint: fields.endpoint.value.trim() || "https://api.example.com/v1",
+        apiKey: fields.apiKey.value.trim() || "sk-demo-placeholder",
+        model: fields.model.value.trim() || "gpt-5.4",
+        apiFormat: fields.apiFormat.value
+      });
+      fields.nativeLink.value = "codexswitcher://v1/import?" + params.toString();
+    }
+
+    ["name", "model", "endpoint", "apiFormat", "apiKey"].forEach((id) => {
+      fields[id].addEventListener("input", buildLink);
+      fields[id].addEventListener("change", buildLink);
+    });
+    document.getElementById("openNative").addEventListener("click", () => {
+      window.location.href = fields.nativeLink.value;
+    });
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = document.getElementById(button.getAttribute("data-copy"));
+        await navigator.clipboard.writeText(target.value);
+        button.textContent = "已复制";
+        setTimeout(() => { button.textContent = "复制"; }, 1200);
+      });
+    });
+    buildLink();
+  </script>
+</body>
+</html>

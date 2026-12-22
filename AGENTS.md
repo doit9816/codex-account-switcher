@@ -79,6 +79,7 @@ src-tauri/src/
 
 ## 测试与验证
 
+- 功能改完后必须跑完全部测试，确认没有回归：前端运行 `npm test` 和 `npm run build`，Rust 后端在 `src-tauri` 目录运行 `cargo test`。
 - 前端改动至少运行 `npm run build`。
 - Rust 后端改动在 `src-tauri` 目录运行 `cargo test`。
 - Rust 格式化运行 `cargo fmt`。
