@@ -1,7 +1,7 @@
 {
   "format": "codex-switcher.easytier-nodes.v1",
   "source": "https://info.qtet.cn/uptime/easytier",
-  "updatedAt": "2026-12-22T01:28:27.165Z",
+  "updatedAt": "2026-12-22T08:57:45.104Z",
   "nodes": [
     {
       "id": "58",
@@ -9,8 +9,8 @@
       "address": "https://et-public.lctn.top/",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.85702506807002,
-      "pingMs": 511,
+      "uptime24": 99.76412979042021,
+      "pingMs": 813,
       "tags": []
     },
     {
@@ -19,8 +19,8 @@
       "address": "tcp://183.230.36.171:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.78463086483718,
-      "pingMs": 33,
+      "uptime24": 99.65263400679893,
+      "pingMs": 51,
       "tags": []
     },
     {
@@ -29,8 +29,8 @@
       "address": "tcp://225284.xyz:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.8608841913503,
-      "pingMs": 184,
+      "uptime24": 100,
+      "pingMs": 172,
       "tags": [
         "我的"
       ]
@@ -41,8 +41,8 @@
       "address": "tcp://console.easytier.net:11010",
       "group": "EasyTier相关网站",
       "status": "up",
-      "uptime24": 99.71718849625852,
-      "pingMs": 76,
+      "uptime24": 99.85747576300068,
+      "pingMs": 1073,
       "tags": []
     },
     {
@@ -51,8 +51,8 @@
       "address": "tcp://easytier.cn:11010",
       "group": "EasyTier相关网站",
       "status": "up",
-      "uptime24": 99.68584639355723,
-      "pingMs": 121,
+      "uptime24": 99.80645713244837,
+      "pingMs": 120,
       "tags": []
     },
     {
@@ -61,7 +61,7 @@
       "address": "tcp://easytier.weiai.org.cn:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.82052861345143,
+      "uptime24": 100,
       "pingMs": 20,
       "tags": []
     },
@@ -71,8 +71,8 @@
       "address": "tcp://et-cn-02.kivotos.online:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.86107031501541,
-      "pingMs": 14,
+      "uptime24": 99.93053623515264,
+      "pingMs": 8,
       "tags": []
     },
     {
@@ -81,21 +81,11 @@
       "address": "tcp://et-dash.lctn.top:11010",
       "group": "社区公共web控制台",
       "status": "up",
-      "uptime24": 99.86066545509112,
-      "pingMs": 340,
+      "uptime24": 99.85951232689662,
+      "pingMs": 1028,
       "tags": [
         "web"
       ]
-    },
-    {
-      "id": "17",
-      "name": "tcp://et.sumnight.top:11010",
-      "address": "tcp://et.sumnight.top:11010",
-      "group": "社区公共节点",
-      "status": "up",
-      "uptime24": 47.14642557634715,
-      "pingMs": 1021,
-      "tags": []
     },
     {
       "id": "14",
@@ -103,8 +93,8 @@
       "address": "tcp://et1.fuis.top:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 96.2202457805598,
-      "pingMs": 9,
+      "uptime24": 99.26950683874142,
+      "pingMs": 8,
       "tags": []
     },
     {
@@ -113,8 +103,8 @@
       "address": "tcp://ethd.ruixuan.online:22020",
       "group": "社区公共web控制台",
       "status": "up",
-      "uptime24": 99.82029988077956,
-      "pingMs": 182,
+      "uptime24": 100,
+      "pingMs": 188,
       "tags": [
         "后端",
         "我的"
@@ -127,7 +117,7 @@
       "group": "社区公共web控制台",
       "status": "up",
       "uptime24": 100,
-      "pingMs": 224,
+      "pingMs": 1367,
       "tags": [
         "web"
       ]
@@ -138,8 +128,8 @@
       "address": "tcp://net.vpspersonxu.xyz:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.93053099457612,
-      "pingMs": 12,
+      "uptime24": 100,
+      "pingMs": 10,
       "tags": []
     },
     {
@@ -148,8 +138,8 @@
       "address": "tcp://qtet.cn:11010",
       "group": "EasyTier相关网站",
       "status": "up",
-      "uptime24": 99.79715729982198,
-      "pingMs": 127,
+      "uptime24": 100,
+      "pingMs": 99,
       "tags": []
     },
     {
@@ -158,8 +148,8 @@
       "address": "tcp://ruixuan.online:11010",
       "group": "EasyTier相关网站",
       "status": "up",
-      "uptime24": 99.71989500374265,
-      "pingMs": 1604,
+      "uptime24": 99.71880385901038,
+      "pingMs": 1511,
       "tags": [
         "我的"
       ]
@@ -171,7 +161,7 @@
       "group": "社区公共web控制台",
       "status": "up",
       "uptime24": 100,
-      "pingMs": 1846,
+      "pingMs": 2031,
       "tags": [
         "web",
         "我的"
@@ -183,8 +173,8 @@
       "address": "tcp://uptime.lctn.top:11010",
       "group": "EasyTier相关网站",
       "status": "up",
-      "uptime24": 99.93017233664833,
-      "pingMs": 361,
+      "uptime24": 99.93015625548652,
+      "pingMs": 368,
       "tags": []
     },
     {
@@ -193,8 +183,8 @@
       "address": "txt://net.qicwken.top",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.86107537661157,
-      "pingMs": 17,
+      "uptime24": 100,
+      "pingMs": 15,
       "tags": []
     },
     {
@@ -203,8 +193,8 @@
       "address": "udp://et.basd1.de:11010",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 82.49367432546035,
-      "pingMs": 3266,
+      "uptime24": 79.77424366715823,
+      "pingMs": 206,
       "tags": []
     },
     {
@@ -213,8 +203,8 @@
       "address": "udp://us01.225284.xyz:11010",
       "group": "社区公共节点[海外]",
       "status": "up",
-      "uptime24": 99.8610551696846,
-      "pingMs": 41,
+      "uptime24": 100,
+      "pingMs": 48,
       "tags": [
         "我的"
       ]
@@ -226,7 +216,7 @@
       "group": "社区公共节点",
       "status": "up",
       "uptime24": 100,
-      "pingMs": 99,
+      "pingMs": 97,
       "tags": []
     },
     {
@@ -235,8 +225,8 @@
       "address": "wss://et-web.lctn.top:11010/",
       "group": "社区公共web控制台",
       "status": "up",
-      "uptime24": 99.78425156106826,
-      "pingMs": 215,
+      "uptime24": 99.77270015433842,
+      "pingMs": 571,
       "tags": [
         "后端"
       ]
@@ -247,8 +237,8 @@
       "address": "wss://et.w0m.top:11010/",
       "group": "社区公共节点",
       "status": "up",
-      "uptime24": 99.93040862268823,
-      "pingMs": 83,
+      "uptime24": 100,
+      "pingMs": 159,
       "tags": []
     },
     {
@@ -257,8 +247,8 @@
       "address": "wss://et.xn--6kr850c.com:11010/",
       "group": "社区公共节点[海外]",
       "status": "up",
-      "uptime24": 99.5013509737434,
-      "pingMs": 160,
+      "uptime24": 100,
+      "pingMs": 194,
       "tags": [
         "海外"
       ]
@@ -269,11 +259,21 @@
       "address": "wss://net.qicwken.top:11010/",
       "group": "社区公共web控制台",
       "status": "up",
-      "uptime24": 99.85834297090508,
-      "pingMs": 227,
+      "uptime24": 99.85953137439793,
+      "pingMs": 870,
       "tags": [
         "后端"
       ]
+    },
+    {
+      "id": "17",
+      "name": "tcp://et.sumnight.top:11010",
+      "address": "tcp://et.sumnight.top:11010",
+      "group": "社区公共节点",
+      "status": "down",
+      "uptime24": 57.89175320297096,
+      "pingMs": null,
+      "tags": []
     },
     {
       "id": "48",
@@ -281,7 +281,7 @@
       "address": "wss://et.chinokou.cn:11010/",
       "group": "社区公共节点",
       "status": "down",
-      "uptime24": 0,
+      "uptime24": 18.111001888226966,
       "pingMs": null,
       "tags": []
     }
